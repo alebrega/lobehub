@@ -32,10 +32,14 @@ const personalModel = new OperationAnalysisModel(serverDB, userId);
 const workspaceModel = new OperationAnalysisModel(serverDB, userId, workspaceId);
 
 const feedback = (overrides: Partial<OperationFeedback> = {}): OperationFeedback => ({
+  also: [],
+  aspect: 'content',
   confidence: 0.9,
+  emotion: 'calm',
   evidence: [{ cue: 'correction', excerpt: '不对' }],
   fault: null,
-  feedbackVersion: 'v2',
+  feedbackVersion: 'v3',
+  reaction: 'correct',
   reason: 'user says the reply is wrong',
   result: 'not_satisfied',
   targetMessageId: 'msg_assistant',
@@ -88,7 +92,11 @@ describe('OperationAnalysisModel', () => {
       category: null,
       confidence: expect.closeTo(0.9, 5),
       fault: null,
-      feedbackVersion: 'v2',
+      alsoReactions: [],
+      aspect: 'content',
+      emotion: 'calm',
+      feedbackVersion: 'v3',
+      reaction: 'correct',
       result: 'not_satisfied',
       targetMessageId: 'msg_assistant',
       topicId,

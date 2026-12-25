@@ -1,7 +1,10 @@
 import type {
   OperationAnalysisReviews,
+  OperationFeedbackAspect,
+  OperationFeedbackEmotion,
   OperationFeedbackEvidence,
   OperationFeedbackFault,
+  OperationFeedbackReaction,
   OperationFeedbackResult,
 } from '@lobechat/types';
 import { sql } from 'drizzle-orm';
@@ -60,7 +63,15 @@ export const operationAnalyses = pgTable(
     targetMessageId: text('target_message_id'),
     /** The user message whose arrival triggered the judgement. */
     triggerMessageId: text('trigger_message_id'),
+    /** Follows from the four columns below since `v3`; earlier versions asked the model for it. */
     result: text('result').$type<OperationFeedbackResult>(),
+    /** The main thing the user's message did. NULL before `v3`. */
+    reaction: text('reaction').$type<OperationFeedbackReaction>(),
+    /** Other things the same message clearly did. NULL before `v3`, empty when nothing else. */
+    alsoReactions: jsonb('also_reactions').$type<OperationFeedbackReaction[]>(),
+    /** What a correction or requirement is about. NULL when there is none. */
+    aspect: text('aspect').$type<OperationFeedbackAspect>(),
+    emotion: text('emotion').$type<OperationFeedbackEmotion>(),
     confidence: real('confidence'),
     reason: text('reason'),
     evidence: jsonb('evidence').$type<OperationFeedbackEvidence[]>(),

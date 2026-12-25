@@ -9,6 +9,7 @@ import {
 import type { LobeChatDatabase } from '@/database/type';
 
 import type { AgentSignalFeedbackSatisfactionStagePayload } from '../policies/types';
+import { toFeedbackResult } from './feedbackReading';
 
 /** Characters of the judged reply handed to the satisfaction judge, taken from its end. */
 export const MAX_PRIOR_REPLY_CHARS = 1500;
@@ -137,12 +138,13 @@ export const saveJudgedTurnFeedback = async (
   await new OperationAnalysisModel(scope.db, scope.userId, scope.workspaceId).saveFeedback({
     agentId: turn.agentId,
     feedback: {
+      ...payload.reading,
       confidence: payload.confidence,
       evidence,
       fault: turn.fault,
       feedbackVersion: AGENT_SIGNAL_FEEDBACK_SATISFACTION_PROMPT_VERSION,
       reason: payload.reason.slice(0, MAX_STORED_REASON_CHARS),
-      result: payload.result,
+      result: toFeedbackResult(payload.reading),
       targetMessageId: turn.targetMessageId,
       triggerMessageId,
     },

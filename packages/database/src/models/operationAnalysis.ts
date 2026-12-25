@@ -68,10 +68,14 @@ export class OperationAnalysisModel {
    */
   saveFeedback = async ({ feedback, ...target }: SaveOperationFeedbackParams) => {
     return this.upsert(target, {
+      alsoReactions: feedback.also,
+      aspect: feedback.aspect,
       confidence: feedback.confidence,
+      emotion: feedback.emotion,
       evidence: feedback.evidence,
       fault: feedback.fault,
       feedbackVersion: feedback.feedbackVersion,
+      reaction: feedback.reaction,
       reason: feedback.reason,
       result: feedback.result,
       targetMessageId: feedback.targetMessageId,

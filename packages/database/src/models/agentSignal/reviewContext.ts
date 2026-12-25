@@ -222,10 +222,14 @@ export class AgentSignalReviewContextModel {
   listFeedbackActivity = (options: ListAgentSignalActivityWindowOptions) => {
     return this.db
       .select({
+        alsoReactions: operationAnalyses.alsoReactions,
+        aspect: operationAnalyses.aspect,
         confidence: operationAnalyses.confidence,
+        emotion: operationAnalyses.emotion,
         evidence: operationAnalyses.evidence,
         fault: operationAnalyses.fault,
         judgedAt: operationAnalyses.updatedAt,
+        reaction: operationAnalyses.reaction,
         reason: operationAnalyses.reason,
         result: operationAnalyses.result,
         targetMessageId: operationAnalyses.targetMessageId,

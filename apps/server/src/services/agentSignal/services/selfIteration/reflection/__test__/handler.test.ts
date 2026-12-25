@@ -289,6 +289,7 @@ describe('self-reflection source handler', () => {
           judgeSatisfaction: async () => ({
             confidence: 1,
             evidence: [],
+            reading: { also: [], aspect: null, emotion: 'calm', reaction: 'proceed' },
             reason: 'No feedback in self-reflection registration test.',
             result: 'neutral',
           }),
@@ -343,6 +344,7 @@ describe('self-reflection source handler', () => {
           judgeSatisfaction: async () => ({
             confidence: 1,
             evidence: [],
+            reading: { also: [], aspect: null, emotion: 'calm', reaction: 'proceed' },
             reason: 'No feedback in self-reflection registration test.',
             result: 'neutral',
           }),

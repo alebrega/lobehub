@@ -1,5 +1,6 @@
 import type { AgentSignalReviewContextModel } from '@/database/models/agentSignal/reviewContext';
 
+import { toLearningResult } from '../../feedbackReading';
 import type { FeedbackActivityDigest, FeedbackSatisfactionDigest } from './collect';
 
 type FeedbackRow = Awaited<
@@ -8,6 +9,21 @@ type FeedbackRow = Awaited<
 
 /** Judgements kept in detail per outcome; the rest only count. */
 const MAX_DETAILED_FEEDBACK = 20;
+
+/**
+ * A row as learning sees it: a stated preference still counts as something to change, although it no
+ * longer counts as dissatisfaction. Rows judged before `v3` only have the result.
+ */
+const learningResultOf = (row: FeedbackRow) => {
+  if (!row.result) return null;
+  if (!row.reaction || !row.emotion) return row.result === 'unstated' ? 'neutral' : row.result;
+  return toLearningResult({
+    also: row.alsoReactions ?? [],
+    aspect: row.aspect,
+    emotion: row.emotion,
+    reaction: row.reaction,
+  });
+};
 
 /**
  * Groups the night's per-turn judgements for the reviewer.
@@ -19,11 +35,12 @@ export const toFeedbackActivityDigest = (rows: FeedbackRow[]): FeedbackActivityD
   const digest: FeedbackActivityDigest = { neutralCount: 0, notSatisfied: [], satisfied: [] };
 
   for (const row of rows) {
-    if (row.result === 'neutral') {
+    const result = learningResultOf(row);
+    if (result === 'neutral') {
       digest.neutralCount += 1;
       continue;
     }
-    if (!row.result || (row.result === 'not_satisfied' && row.fault)) continue;
+    if (!result || (result === 'not_satisfied' && row.fault)) continue;
 
     const item: FeedbackSatisfactionDigest = {
       confidence: row.confidence ?? 0,
@@ -34,10 +51,10 @@ export const toFeedbackActivityDigest = (rows: FeedbackRow[]): FeedbackActivityD
         .slice(0, 300),
       messageId: row.targetMessageId ?? row.triggerMessageId ?? '',
       reason: row.reason ?? '',
-      result: row.result,
+      result,
       ...(row.topicId ? { topicId: row.topicId } : {}),
     };
-    const bucket = row.result === 'satisfied' ? digest.satisfied : digest.notSatisfied;
+    const bucket = result === 'satisfied' ? digest.satisfied : digest.notSatisfied;
     if (bucket.length < MAX_DETAILED_FEEDBACK) bucket.push(item);
   }
 
@@ -48,8 +65,8 @@ export const toFeedbackActivityDigest = (rows: FeedbackRow[]): FeedbackActivityD
 export const collectCorrectionIds = (rows: FeedbackRow[]) => {
   const byTopic = new Map<string, string[]>();
   for (const row of rows) {
-    if (row.result !== 'not_satisfied' || row.fault || !row.topicId || !row.triggerMessageId)
-      continue;
+    if (learningResultOf(row) !== 'not_satisfied' || row.fault) continue;
+    if (!row.topicId || !row.triggerMessageId) continue;
     byTopic.set(row.topicId, [...(byTopic.get(row.topicId) ?? []), row.triggerMessageId]);
   }
 
