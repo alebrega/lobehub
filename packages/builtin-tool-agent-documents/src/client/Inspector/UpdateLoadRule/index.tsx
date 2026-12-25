@@ -46,6 +46,14 @@ export const UpdateLoadRuleInspector = memo<
           </span>
         </>
       )}
+      {pluginState?.audience && (
+        <>
+          <span className={styles.separator}>·</span>
+          <span className={styles.subdued}>
+            {t(`builtins.lobe-agent-documents.inspector.audience.${pluginState.audience}`)}
+          </span>
+        </>
+      )}
       {ruleType && (
         <>
           <span className={styles.separator}>·</span>
